@@ -2,57 +2,66 @@
 
 # FAQ and Troubleshooting
 
-## FAQ
+## Before you contact Adyen Support
+
+If you are experiencing a problem with the NetSuite Reconciliation bundle, there are several ways you can troubleshoot the issue yourself:
+
+- Make sure that you [set up the bundle correctly](Setup-and-Installation), including the credentials test banner on the Integration Settings page.
+- Check the status of your [Settlement Detail Report](https://docs.adyen.com/reporting/settlement-reconciliation/transaction-level/settlement-details-report) (SDR) and any banners shown on it. See [Check status](Operations#check-status).
+- Use the **Export Execution Logs** button on the SDR to see what the bundle did.
+- Check the [Adyen knowledge base FAQ](https://help.adyen.com/knowledge/plugins/oracle).
+
+If you still need help, include the SDR name and the exported execution logs when you contact the Adyen Support Team.
+
+## SDR statuses
 
 ### Why is my SDR in "Exceptions Need Resolving" status?
 
-- For an SDR to proceed to deposit creation, all transactions must be matched.
-- To find the transaction(s) that failed to match, look on the SDR for the lines where the **Match Status** column value is **Match Not Found**.
-- If you think there should have been a matching transaction found, look at the execution logs of the **Adyen – Find SDR Detail Matches** script. You should see a log entry matching the SDR Detail line information. The log shows the search filters used, which helps you understand what the script is looking for and why it did not find your transaction.
+For an SDR to proceed to deposit creation, every payment and refund line must be matched to a NetSuite transaction.
 
-### Why is my SDR in "Error Creating Deposit" status?
+1. Find the lines that failed to match by looking on the SDR for lines where the **Match Status** is **Match Not Found**.
+2. If you think a matching transaction exists, look at the execution logs of the **Adyen - Find SDR Detail Matches** script (or select **Export Execution Logs** on the SDR). Find the log entry for the SDR Detail line: it shows the search filters used, which tells you what the script looked for and why it didn't find your transaction.
+3. Once fixed, select **Rematch Transactions**, or match the line yourself with **Match Manually**. See [Resolve unmatched lines](Operations#resolve-unmatched-lines).
 
-- The most common cause is that a matched transaction was not in the **Undeposited Funds** account. The Account on matched transactions must be set to Undeposited Funds. Check each matched transaction and ensure the Account is correctly set.
-- Otherwise, check the execution logs of the **Adyen – Create Bank Deposit – MR** script to see the details of the problem.
-- Another common error is the **Transaction is not in balance** message:
-  - One cause is that a matched transaction has already been deposited.
-  - This can also happen if an individual transaction shows up twice on the Bank Deposit. A cause can be cash sales attempted with multiple payments, which NetSuite does not support.
-  - To troubleshoot further, initialize a Bank Deposit transaction in the NetSuite user interface (**Transactions** > **Bank** > **Make Deposits**) and check that each matched transaction shows up once and only once.
+### Why is my SDR in "Error Creating Deposits" status?
 
-## Troubleshooting
+Open the SDR: the error is shown in a red banner, and any problems the bundle detected are listed in a yellow banner. Common causes:
 
-If you are experiencing a problem with the NetSuite Reconciliation bundle, there are several ways you can troubleshoot the issue yourself. Before you contact the Adyen Support Team:
+- **A matched transaction isn't in the Undeposited Funds account.** The Account on each matched transaction must be set to Undeposited Funds. Check each matched transaction and correct the Account.
+- **"Transaction is not in balance".** This happens when:
+  - A matched transaction has already been deposited.
+  - A transaction appears twice on the Bank Deposit, for example a cash sale with multiple payments, which NetSuite does not support.
 
-- Make sure that you [set up the bundle correctly](Setup-and-Installation).
-- Check the [Adyen knowledge base FAQ](https://help.adyen.com/knowledge/plugins/oracle).
-- Check if your [Settlement Detail Report](https://docs.adyen.com/reporting/settlement-reconciliation/transaction-level/settlement-details-report) (SDR) is showing one of the error statuses below and follow the steps to resolve it.
+  To check, start a Bank Deposit in the NetSuite user interface (**Transactions** > **Bank** > **Make Deposits**) and confirm that each matched transaction appears once and only once.
+- **"Invalid account" errors.** One of the accounts on the SDR Profile is a type NetSuite doesn't allow on deposit lines, such as a Bank account. See [Valid account types](SDR-Profile-Fields#valid-account-types).
 
-### The SDR status is Exceptions Need Resolving
+Otherwise, check the execution logs of the **Adyen - Create Bank Deposit - MR** script for the details. Once fixed, select **Retry Deposit Creation**.
 
-When there are unmatched transactions in your SDR, resolve these before proceeding to deposit creation.
+## Integration Settings and credentials
 
-1. Find the transactions that failed to match by looking for the lines in the SDR where the **Match Status** value is **Match Not Found**.
-2. If you think that a matching transaction exists, look at the execution logs of the **Adyen - Find SDR Detail Matches** script:
-   1. Locate the log entry that matches the SDR Detail line information.
-   2. Inspect the search filters used for that log entry. They show what the script looked for and why it didn't find the unmatched transaction.
+### What do the credentials test messages mean?
 
-### The SDR status is Error Creating Deposit
+After you save the Integration Settings page, a banner shows whether the bundle could download reports from Adyen. See [Step 2: Create the Integration Settings record](Setup-and-Installation#step-2-create-the-integration-settings-record) for what each message means and how to fix it.
 
-When a matched transaction is not in the **Undeposited Funds** account, deposit creation returns an error.
+### Why aren't new SDRs being imported for one of my subsidiaries?
 
-1. Make sure the account on **Matched Transactions** is set to **Undeposited Funds** for each matched transaction.
-2. Check each matched transaction and ensure the Account is correctly set.
-3. Check the execution logs of the **Adyen - Create Bank Deposit - MR** script for details of the problem.
+In OneWorld accounts, each SDR Profile is polled with the credentials saved for its subsidiary. If no credentials can be found for a subsidiary, the **Adyen - Poll For New SDR - Sch** script logs an error like *No integration settings found for subsidiary …; skipping merchant account …* and moves on to the next merchant account. Open the Integration Settings page, select that subsidiary, enter its credentials and save.
 
-Sometimes this error returns the **Transaction not in balance** message. This is returned when:
+## Bank deposits and accounting
 
-1. A matched transaction has already been deposited.
-2. A transaction appears twice on the Bank Deposit, for example when cash sales are attempted with multiple payments, which NetSuite does not support.
+### Why do my deposits post to "Unrealized Matching Gain/Loss"?
 
-To resolve this:
+Even if all your sales are in one currency, this is usually not an exchange-rate difference. The bundle deposits each payment at the amount Adyen actually settled for it, taken from the SDR. If that amount doesn't match the amount the payment was recorded at in NetSuite, NetSuite books the difference to its **Unrealized Matching Gain/Loss** account. A credit means Adyen settled more than NetSuite recorded; a debit means it settled less.
 
-- In your NetSuite Customer Center, go to **Transactions** > **Bank** > **Make Deposits** and start a Bank Deposit transaction.
-- Check that each matched transaction appears only once.
+To find the transactions involved, run the **Adyen SDR Details - Amount Differences** saved search (added in v1.8.1). It lists SDR lines where the amount Adyen settled differs from the amount on the matched NetSuite transaction. The fix is to correct how those transactions are recorded in NetSuite, or in the system that creates them.
+
+### Can I use a Bank account as the Chargeback Account?
+
+No. The Chargeback Account is posted as a line on the Bank Deposit, and NetSuite doesn't accept Bank accounts on those lines. See [Valid account types](SDR-Profile-Fields#valid-account-types).
+
+This matters if you also use Oracle's NetSuite **Chargeback Workflow**, which only allows a Bank account (or Undeposited Funds) for its chargeback journals. To have the two meet, use an **Other Current Asset** clearing account as the Chargeback Account on the SDR Profile, and bridge it to the account the Chargeback Workflow uses. You can do this with a periodic journal, or with Custom GL Lines on the workflow's chargeback journal.
+
+Note that the bundle posts each chargeback at its **net** amount from the SDR, which includes any fee Adyen charged on the chargeback, while the Chargeback Workflow's journal uses the gross chargeback amount. The difference (the chargeback fee) stays in the clearing account until you reclassify it to your fee expense account.
 
 ---
 

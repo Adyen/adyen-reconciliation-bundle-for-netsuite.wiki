@@ -8,6 +8,7 @@ Before you start setting up the reconciliation bundle, make sure that you:
 
 1. [Add your payout account and currency](https://docs.adyen.com/account/manage-payout-account-details#add).
 2. [Subscribe to the Settlement Detail Report](https://docs.adyen.com/reporting/automatically-get-reports).
+3. Have a **Report user** API credential with the **Merchant Report Download role**, and [generate an API key](https://docs.adyen.com/development-resources/api-credentials#generate-api-key) for it. Copy the key when you generate it: you can't view it again after you leave the page. See [Create a Report service user API credential](https://docs.adyen.com/reporting/automatically-get-reports) for the full steps.
 
 ## Step 1: Install the bundle
 
@@ -22,6 +23,8 @@ Before you start setting up the reconciliation bundle, make sure that you:
 
 ## Step 2: Create the Integration Settings record
 
+The bundle authenticates with Adyen using your Report user's **API key**. Basic authentication with a username and password is no longer supported for downloading reports.
+
 1. Log in to your NetSuite Customer Center.
 2. Go to **Setup** > **Integration** > **Adyen Integration Settings**.
 3. Enter the following:
@@ -29,10 +32,21 @@ Before you start setting up the reconciliation bundle, make sure that you:
 | Field | Description |
 | ----- | ----------- |
 | Domain Prefix | Enter either `ca-test` for testing or `ca-live` for production. |
-| Report User Name | The name of your Adyen [API credential](https://docs.adyen.com/development-resources/api-credentials) for reporting. You can either [create a new one](https://docs.adyen.com/development-resources/api-credentials#new-credential) with type **Reporting**, or use your existing one. Find it in your Adyen [Customer Area](https://ca-test.adyen.com/) under **Developers** > **API credentials**. The relevant API credential is of type **Reporting**. |
-| Report User Password | The [basic authentication password](https://docs.adyen.com/development-resources/api-credentials#basic-authentication) for your Adyen API credential for reporting. |
+| Report User Name | The username of your Adyen [API credential](https://docs.adyen.com/development-resources/api-credentials) of type **Report user**. Find it in your Adyen [Customer Area](https://ca-test.adyen.com/) under **Developers** > **API credentials**. |
+| Reporting User API Key | The [API key](https://docs.adyen.com/development-resources/api-credentials#generate-api-key) generated for that Report user. NetSuite stores it securely. Once saved, the field shows blank: leave it blank when you save other changes, and the stored key is kept. |
+| Subsidiary | Only shown in OneWorld (multi-subsidiary) accounts. If your subsidiaries use different Adyen company accounts, save one set of credentials per subsidiary: select the subsidiary, enter its credentials, and save. Each SDR Profile then uses the credentials for its own subsidiary. |
 
 4. Select **Save**.
+
+When the page reloads, it tests the credentials against one of your SDR Profiles and shows the result in a banner at the top of the page:
+
+- **Credentials validated for merchant account …** — the bundle can download reports from Adyen.
+- **There is a problem with your Reporting User credentials … Received response: 401** (or another code) — Adyen rejected the request. Check the API key and that the Report user has the **Merchant Report Download role**.
+- **The credentials test could not reach *prefix*.adyen.com …** — NetSuite refused to send the request. The usual cause is that the **Domain Prefix** was changed after the API key was entered: the key is registered against the domain shown when it was entered, so re-enter the API key and save.
+
+The banner also shows which settings record was used, which helps if you have credentials for more than one subsidiary. The test only runs once at least one SDR Profile exists, so you may need to complete [Step 3](#step-3-set-up-sdr-profiles) and come back to this page to check your credentials.
+
+> **Note:** If you set up the bundle before API keys were supported, you may see a read-only **(Deprecated) Reporting User Password** field. Enter an API key to replace it; the API key is always used when one is saved.
 
 ## Step 3: Set up SDR Profiles
 
