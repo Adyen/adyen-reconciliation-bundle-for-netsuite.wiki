@@ -11,7 +11,7 @@
 | Document detail        | Value  |
 | ---------------------- | ------ |
 | Latest Release Version | 1.8.1  |
-| Document Version       | v.2    |
+| Document Version       | v.3    |
 
 ## Introduction
 

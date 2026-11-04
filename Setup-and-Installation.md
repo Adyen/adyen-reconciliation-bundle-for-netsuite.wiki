@@ -23,7 +23,7 @@ Before you start setting up the reconciliation bundle, make sure that you:
 
 ## Step 2: Create the Integration Settings record
 
-The bundle authenticates with Adyen using your Report user's **API key**. Basic authentication with a username and password is no longer supported for downloading reports.
+The bundle authenticates with Adyen using your Report user's **API key**. New setups must use an API key.
 
 1. Log in to your NetSuite Customer Center.
 2. Go to **Setup** > **Integration** > **Adyen Integration Settings**.
@@ -46,7 +46,7 @@ When the page reloads, it tests the credentials against one of your SDR Profiles
 
 The banner also shows which settings record was used, which helps if you have credentials for more than one subsidiary. The test only runs once at least one SDR Profile exists, so you may need to complete [Step 3](#step-3-set-up-sdr-profiles) and come back to this page to check your credentials.
 
-> **Note:** If you set up the bundle before API keys were supported, you may see a read-only **(Deprecated) Reporting User Password** field. Enter an API key to replace it; the API key is always used when one is saved.
+> **Note:** The page also shows a read-only **(Deprecated) Reporting User Password** field. It only matters if you set up the bundle before API keys were supported (v1.7.5). The bundle still uses a saved password when no API key has been entered, but we recommend replacing it with an API key. Once an API key is saved, it is always used instead of the password.
 
 ## Step 3: Set up SDR Profiles
 
