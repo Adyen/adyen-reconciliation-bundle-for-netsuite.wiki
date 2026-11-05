@@ -19,7 +19,7 @@ Before you start setting up the reconciliation bundle, make sure that you:
 5. Select **Install**. This opens the **Preview Bundle Update** window.
 6. Select **Install Bundle**. The bundle installation may take a few minutes.
 
-> **Note:** If no results show up when searching for the bundle, or if there is no **Install** button, the bundle hasn't been shared with your account yet. Contact the [Adyen Support Team](https://ca-test.adyen.com/ca/ca/contactUs/support.shtml?form=other) and provide your NetSuite account number.
+> **Note:** If no results show up when searching for the bundle, or if there is no **Install** button, the bundle hasn't been shared with your account yet. Contact the [Adyen Support Team](https://help.adyen.com/contact) and provide your NetSuite account number.
 
 ## Step 2: Create the Integration Settings record
 
